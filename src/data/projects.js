@@ -1,5 +1,58 @@
 export const projects = [
   {
+    slug: "weather-ai-semantic-layer",
+    featured: true, // full-width centerpiece above the landing page grid
+    title: "Weather AI Semantic Layer and MCP Server",
+    impact: "Lets anyone ask Claude, ChatGPT, or Gemini about historical weather observations and get natural language answers from accurate station records",
+    image: "/images/feature-wxai-semantic-layer.jpeg",
+    github: "https://github.com/nkeblawi/weather-ai-semantic-layer",
+    intraImages: [
+      { src: "/images/weather-ai-semantic-layer/denver_climograph.webp", alt: "Climograph for Denver: average monthly highs, lows, and snowfall", caption: "", section: "problem", afterParagraph: 0 },
+      { src: "/images/weather-ai-semantic-layer/architecture.png", alt: "Architecture map: data sources feed Databricks tables, a semantic layer of SQL functions and a shared Python library, then the Streamlit demo app and the MCP server", caption: "", section: "summary", afterParagraph: 0 },
+      { src: "/images/weather-ai-semantic-layer/new_york_summer_highs.webp", alt: "Average summer high temperature in New York by year, with a trend line", caption: "", section: "results", afterParagraph: 0 },
+    ],
+    techStack: ["Python", "SQL", "Databricks", "Unity Catalog", "Delta Lake", "PySpark", "Anthropic Python SDK", "Model Context Protocol (MCP)", "Streamlit", "Altair", "Docker", "Google Cloud Run", "WorkOS AuthKit (OAuth)"],
+    problem: `AI assistants are good at understanding questions, but they can't be trusted to know the data. Ask one for the hottest day on record in Denver and it may answer from memory, or guess. Letting it write its own SQL isn't much safer, because a query can run without errors and still be wrong.
+
+I wanted to learn how to build a semantic layer between data and AI, design an architecture around it, and develop an MCP server that lets people talk to the data in natural language. Historical weather was a good test: the records are public, I know the field from working as a meteorologist, and simple questions hide tricky definitions. When does a snow season start? What counts as "normal"? When does one storm end and the next begin?`,
+    summary: `The core design decision is that AI *never* writes freeform SQL. The model's job is to understand the question and turn it into structured parameters, such as station, metric, date range, and type of calculation. A shared Python library fills in defaults and checks those parameters, and then fixed SQL functions in Databricks Unity Catalog compute the answer. Weather definitions live in code that I can test, not in whatever the model decides that day.
+
+Underneath is a data pipeline on Databricks. Scheduled jobs pull daily observations from NOAA's GHCN-Daily dataset and the ACIS API, then clean, quality-check, and merge them through raw, cleaned, and analytics layers. As of December 2026, it covers 44 airport stations in the US and Canada, with about 1.3 million station-days of records going back to 1851. More stations will be added over time.
+
+From a user standpoint, there are two ways to ask questions. The first is a public demo app built with Streamlit, where Claude Haiku interprets the question and then phrases the result in plain English. The second is an MCP server on Google Cloud Run that people connect to their own AI assistant. It offers 21 tools, 10 for answering questions and 11 for drawing charts, and it never calls an AI model itself. The user's assistant handles the conversation while my server supplies the numbers.
+
+As intended, the two front ends work differently. In the demo app, I control the model and the prompt, so one detailed skill teaches Claude every type of question. On the other hand, the MCP server can't know which model is calling it, so each tool is narrow, carries its own instructions, and accepts only the fields it needs. That makes a malformed query harder to build.
+
+Because anyone can connect to the server, I put governance in place before opening it to the public. Users sign in via OAuth, calls are limited per user and per day, and the production server's database identity can only read the analytics layer. Development and production have separate catalogs, credentials, and service accounts.`,
+    results: `Anyone can now ask questions like "How many days hit 90°F at Dulles last summer?" or "Compare this winter's snowfall in Montreal with the last 30 winters" and get an answer computed from station records. The MCP server works with Claude, ChatGPT, and Gemini, and one semantic layer serves them all. Running chart queries in parallel cut their run times by 60-80%.
+
+The pipeline also got a real test. In November 2026, NOAA stopped updating GHCN-Daily for about two weeks. The second data source kept all 39 US stations current, and when NOAA resumed, the nightly job filled the gap with no manual backfill.
+
+There are still limits. Data runs 1 to 3 days behind, and it covers past weather only, not forecasts. It can say what happened but not why, since it has no data on climate patterns like El Niño. ChatGPT and Gemini also don't display the chart images, so the server gives them a link that opens the chart in a browser.
+
+A potential idea for future improvement - a "deep dive" mode where the AI reads its first results and decides what to ask next, while every number still comes from the semantic layer.`,
+    // Each part is { text }, { code }, or { href }
+    tryIt: [
+      {
+        label: "MCP server",
+        parts: [
+          { text: "Add " },
+          { code: "https://mcp.wxai.dev/mcp" },
+          { text: " as a custom connector in your AI assistant. Setup steps are at " },
+          { href: "https://mcp.wxai.dev/" },
+        ],
+      },
+      {
+        label: "Demo app",
+        parts: [
+          { text: "Visit " },
+          { href: "https://weather-obs-chat.streamlit.app/" },
+          { text: " and ask questions (if it's asleep, click the button to wake it up and give it a minute)" },
+        ],
+      },
+    ],
+  },
+  {
     slug: "crop-yield-ml",
     title: "Predictive Crop Yield Machine Learning Pipeline",
     impact: "Produced yield estimates competitive with official USDA in-season forecasts",

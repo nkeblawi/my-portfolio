@@ -2,6 +2,9 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { projects } from "../data/projects.js";
 import { earlyCareer } from "../data/earlyCareer.js";
+
+const featured = projects.find((p) => p.featured);
+const gridProjects = projects.filter((p) => p !== featured);
 ---
 
 <BaseLayout title="Nabeel Keblawi Building Cloud Architectures with Data Pipelines, ML Models, and AI Agents With Governance">
@@ -72,7 +75,26 @@ import { earlyCareer } from "../data/earlyCareer.js";
   <!-- Project Grid -->
   <section class="mb-20">
     <div class="grid grid-cols-1 min-[768px]:grid-cols-2 gap-6">
-      {projects.map((project, i) => (
+      <!-- Centerpiece: spans both columns -->
+      {featured && (
+        <a
+          href={`/project/${featured.slug}`}
+          class="fade-up group min-[768px]:col-span-2 block bg-white border border-border rounded overflow-hidden hover:border-blue-accent hover:shadow-md transition-all duration-200"
+        >
+          <div class="aspect-video bg-surface overflow-hidden">
+            <img src={featured.image} alt={featured.title} class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+          </div>
+          <div class="p-5 min-[768px]:p-6">
+            <h2 class="text-xl min-[1024px]:text-2xl font-semibold text-navy mb-2 group-hover:text-blue-accent transition-colors duration-150 leading-snug">
+              {featured.title}
+            </h2>
+            <p class="text-text-secondary text-base leading-relaxed">
+              {featured.impact}
+            </p>
+          </div>
+        </a>
+      )}
+      {gridProjects.map((project, i) => (
         <a
           href={`/project/${project.slug}`}
           class="fade-up group block bg-white border border-border rounded hover:border-blue-accent hover:shadow-md transition-all duration-200"

@@ -57,7 +57,7 @@ function sectionImages(sectionName) {
             <p>{para}</p>
             {sectionImages("problem").filter(img => img.afterParagraph === idx).map(img => (
               <figure class="my-4">
-                <img src={img.src} alt={img.caption || project.title} class="w-full rounded border border-border" />
+                <img src={img.src} alt={img.alt || img.caption || project.title} class="w-full rounded border border-border" />
                 {img.caption && <figcaption class="text-text-secondary text-sm mt-2">{img.caption}</figcaption>}
               </figure>
             ))}
@@ -72,10 +72,10 @@ function sectionImages(sectionName) {
       <div class="text-text leading-relaxed space-y-4">
         {project.summary.split("\n\n").map((para, idx) => (
           <>
-            <p>{para}</p>
+            <p>{para.split("*").map((part, i) => (i % 2 ? <em>{part}</em> : part))}</p>
             {sectionImages("summary").filter(img => img.afterParagraph === idx).map(img => (
               <figure class="my-4">
-                <img src={img.src} alt={img.caption || project.title} class="w-full rounded border border-border" />
+                <img src={img.src} alt={img.alt || img.caption || project.title} class="w-full rounded border border-border" />
                 {img.caption && <figcaption class="text-text-secondary text-sm mt-2">{img.caption}</figcaption>}
               </figure>
             ))}
@@ -93,7 +93,7 @@ function sectionImages(sectionName) {
             <p>{para}</p>
             {sectionImages("results").filter(img => img.afterParagraph === idx).map(img => (
               <figure class="my-4">
-                <img src={img.src} alt={img.caption || project.title} class="w-full rounded border border-border" />
+                <img src={img.src} alt={img.alt || img.caption || project.title} class="w-full rounded border border-border" />
                 {img.caption && <figcaption class="text-text-secondary text-sm mt-2">{img.caption}</figcaption>}
               </figure>
             ))}
@@ -101,6 +101,31 @@ function sectionImages(sectionName) {
         ))}
       </div>
     </section>
+
+    <!-- Try It -->
+    {project.tryIt && (
+      <section class="fade-up">
+        <h2 class="text-xl font-semibold text-navy mb-4">Try It ({project.tryIt.length} Ways)</h2>
+        <ol class="text-text leading-relaxed space-y-4 list-decimal pl-5">
+          {project.tryIt.map((way) => (
+            <li>
+              <p class="font-medium text-navy">{way.label}</p>
+              <p>
+                {way.parts.map((part) =>
+                  part.href ? (
+                    <a href={part.href} target="_blank" rel="noopener noreferrer" class="text-blue-accent hover:underline break-words">{part.href}</a>
+                  ) : part.code ? (
+                    <code class="bg-blue-light text-navy text-sm rounded px-1.5 py-0.5 break-words">{part.code}</code>
+                  ) : (
+                    part.text
+                  )
+                )}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
 
     <!-- Tech Stack -->
     <section class="fade-up">
